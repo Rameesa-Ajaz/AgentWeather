@@ -1,0 +1,24 @@
+name: Daily Training & Report
+
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  train-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+          HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+          USE_HOPSWORKS: ${{ secrets.USE_HOPSWORKS }}
+        run: |
+          python -m src.models --reason scheduled_daily
+          python -m src.agents --mode daily
