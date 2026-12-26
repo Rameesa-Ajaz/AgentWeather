@@ -1,6 +1,13 @@
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List
+
+from dotenv import load_dotenv
+
+# Project root se .env file load karein (agar mojood ho)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(dotenv_path=PROJECT_ROOT / ".env", override=False)
 
 
 @dataclass(frozen=True)
@@ -29,7 +36,9 @@ class Settings:
     artifacts_dir: str = os.getenv("ARTIFACTS_DIR", "artifacts")
 
     # Source priority for fusion
-    source_priority: List[str] = field(default_factory=lambda: ["openweather", "aqicn", "synthetic_fallback"])
+    source_priority: List[str] = field(
+        default_factory=lambda: ["openweather", "aqicn", "synthetic_fallback"]
+    )
 
 
 METRICS: List[str] = [
@@ -51,6 +60,7 @@ HAZARD_THRESHOLDS: Dict[str, Dict[str, float]] = {
     "humidity_pct": {"high": 85.0},
     "uv_index": {"high": 8.0, "extreme": 11.0},
     "wind_speed_kmh": {"strong": 35.0, "severe": 55.0},
+    "wind_direction_deg": {},
 }
 
 DRIFT_THRESHOLDS: Dict[str, float] = {
